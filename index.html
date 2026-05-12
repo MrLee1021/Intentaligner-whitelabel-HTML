@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IntentAligner — AEO Content Optimizer</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, #0e0e0e 0%, #1a1a1a 100%);
+      color: #e8e8e4;
+      line-height: 1.6;
+    }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+    header {
+      padding: 20px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      position: sticky;
+      top: 0;
+      background: rgba(14,14,14,0.95);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+    }
+    .header-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .logo {
+      font-size: 24px;
+      font-weight: 600;
+      color: #c8a85c;
+      text-decoration: none;
+    }
+    .nav {
+      display: flex;
+      gap: 30px;
+    }
+    .nav a {
+      color: #e8e8e4;
+      text-decoration: none;
+      transition: color 0.3s;
+    }
+    .nav a:hover { color: #c8a85c; }
+    .btn {
+      padding: 10px 24px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.3s;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: #c8a85c;
+      color: #0e0e0e;
+    }
+    .btn-primary:hover {
+      background: #dab76d;
+      transform: translateY(-2px);
+    }
+    .btn-ghost {
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e8e8e4;
+      background: transparent;
+    }
+    .btn-ghost:hover {
+      border-color: #c8a85c;
+      color: #c8a85c;
+    }
+    .hero {
+      padding: 120px 0;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 56px;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #c8a85c, #e8d5a3);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p {
+      font-size: 20px;
+      color: #a0a09a;
+      margin-bottom: 40px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      padding: 80px 0;
+    }
+    .feature-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 30px;
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+    .feature-card:hover {
+      border-color: #c8a85c;
+      background: rgba(200,168,92,0.05);
+    }
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 16px;
+    }
+    .feature-card h3 {
+      font-size: 18px;
+      margin-bottom: 12px;
+      color: #c8a85c;
+    }
+    .section-title {
+      font-size: 40px;
+      text-align: center;
+      margin-bottom: 60px;
+      color: #e8e8e4;
+    }
+    .how-it-works {
+      padding: 80px 0;
+    }
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 40px;
+    }
+    .step {
+      text-align: center;
+    }
+    .step-number {
+      width: 60px;
+      height: 60px;
+      background: #c8a85c;
+      color: #0e0e0e;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 600;
+      margin: 0 auto 20px;
+    }
+    .step h3 {
+      font-size: 18px;
+      margin-bottom: 10px;
+    }
+    .pricing {
+      padding: 80px 0;
+    }
+    .pricing-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 30px;
+    }
+    .price-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 40px 30px;
+      border-radius: 12px;
+      text-align: center;
+    }
+    .price-card.featured {
+      background: rgba(200,168,92,0.15);
+      border-color: #c8a85c;
+      transform: scale(1.05);
+    }
+    .price {
+      font-size: 32px;
+      font-weight: 600;
+      color: #c8a85c;
+      margin: 20px 0;
+    }
+    .price-period {
+      color: #a0a09a;
+      font-size: 14px;
+    }
+    .faq {
+      padding: 80px 0;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    .faq-item {
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      padding: 20px 0;
+      cursor: pointer;
+    }
+    .faq-item h4 {
+      color: #c8a85c;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .faq-item.active p {
+      display: block;
+    }
+    .faq-item p {
+      display: none;
+      color: #a0a09a;
+      margin-top: 10px;
+    }
+    footer {
+      border-top: 1px solid rgba(255,255,255,0.1);
+      padding: 40px 0;
+      text-align: center;
+      color: #7a7a74;
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 36px; }
+      .nav { display: none; }
+      .section-title { font-size: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="header-content">
+        <a href="#" class="logo">IntentAligner</a>
+        <nav class="nav">
+          <a href="#how">How It Works</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#faq">FAQ</a>
+          <a href="https://github.com/MrLee1021/Intentaligner-whitelabel-HTML" target="_blank">GitHub</a>
+        </nav>
+        <a href="intentaligner.html" class="btn btn-primary">↗ Launch Tool</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container">
+        <h1>Answer Engine Optimization at Your Fingertips</h1>
+        <p>IntentAligner diagnoses why your content won't extract for AI answers — and restructures it in one click. No server, no account, no fees.</p>
+        <div class="hero-cta">
+          <a href="intentaligner.html" class="btn btn-primary">↗ Launch Tool</a>
+          <a href="https://github.com/MrLee1021/Intentaligner-whitelabel-HTML/blob/main/QUICKSTART.md" class="btn btn-ghost" target="_blank">📖 Quick Start</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section style="background: rgba(255,255,255,0.02); padding: 80px 0;">
+      <div class="container">
+        <h2 class="section-title">What It Does</h2>
+        <div class="features">
+          <div class="feature-card">
+            <div class="feature-icon">🧠</div>
+            <h3>Intent Classification</h3>
+            <p>AI analyzes each section and classifies it as workflow, comparison, definition, decision, informational, or edge-case.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h3>Extractability Scoring</h3>
+            <p>Get a 0–100 score showing how extractable your content is for AI answer engines like Google AI Overview.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">✨</div>
+            <h3>One-Click Restructuring</h3>
+            <p>Transform any section into the optimal structure: numbered steps, tables, FAQs, definitions, and more.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🏷️</div>
+            <h3>Schema Generation</h3>
+            <p>Auto-generate JSON-LD schema markup (HowTo, FAQPage, ItemList, Article) ready to paste into your HTML.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🎨</div>
+            <h3>White-Label Ready</h3>
+            <p>Customize branding, colors, and features. Export a standalone file for your clients in under an hour.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">🔒</div>
+            <h3>Privacy-First</h3>
+            <p>All processing happens in your browser. API calls go directly to Anthropic. Your data never touches our servers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="how-it-works" id="how">
+      <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <div class="steps">
+          <div class="step">
+            <div class="step-number">1</div>
+            <h3>Paste Content</h3>
+            <p>Paste your article, landing page, or documentation into IntentAligner.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">2</div>
+            <h3>Analyze & Review</h3>
+            <p>Claude classifies each section and shows you exactly why it won't extract — and how to fix it.</p>
+          </div>
+          <div class="step">
+            <div class="step-number">3</div>
+            <h3>Restructure & Export</h3>
+            <p>One click applies the right structure. Export as Markdown, HTML, or grab the JSON-LD schema.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PRICING -->
+    <section class="pricing" id="pricing" style="background: rgba(255,255,255,0.02); padding: 80px 0;">
+      <div class="container">
+        <h2 class="section-title">Simple Pricing</h2>
+        <div class="pricing-cards">
+          <div class="price-card">
+            <h3>Solo</h3>
+            <div class="price">$29<span class="price-period">/mo</span></div>
+            <p>For individual creators and bloggers</p>
+            <ul style="text-align: left; margin: 20px 0; color: #a0a09a; font-size: 14px;">
+              <li>✓ Unlimited analyses</li>
+              <li>✓ All intent types</li>
+              <li>✓ Schema export</li>
+              <li>✓ Browser-based</li>
+            </ul>
+            <a href="#" class="btn btn-ghost" style="width: 100%;">Get Started</a>
+          </div>
+          <div class="price-card featured">
+            <h3>Pro</h3>
+            <div class="price">$79<span class="price-period">/mo</span></div>
+            <p>For content marketers and SEO professionals</p>
+            <ul style="text-align: left; margin: 20px 0; color: #a0a09a; font-size: 14px;">
+              <li>✓ Everything in Solo</li>
+              <li>✓ Batch uploads</li>
+              <li>✓ API access</li>
+              <li>✓ Priority support</li>
+            </ul>
+            <a href="#" class="btn btn-primary" style="width: 100%;">Get Started</a>
+          </div>
+          <div class="price-card">
+            <h3>Agency White-Label</h3>
+            <div class="price">$249<span class="price-period">/mo</span></div>
+            <p>For agencies delivering AEO services</p>
+            <ul style="text-align: left; margin: 20px 0; color: #a0a09a; font-size: 14px;">
+              <li>✓ Everything in Pro</li>
+              <li>✓ Custom branding</li>
+              <li>✓ Client accounts</li>
+              <li>✓ Dedicated support</li>
+            </ul>
+            <a href="#" class="btn btn-ghost" style="width: 100%;">Get Started</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="faq" id="faq">
+      <div class="container">
+        <h2 class="section-title">Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <h4>Do I need an account? <span>+</span></h4>
+          <p>No. IntentAligner is browser-based. Just download the HTML file or open it in your browser, add your API key, and start analyzing.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Is it secure? Where does my data go? <span>+</span></h4>
+          <p>Your data stays on your machine. API calls go directly from your browser to Anthropic's Claude API. We never store or see your content.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can I use it offline? <span>+</span></h4>
+          <p>You can download the HTML file and open it offline, but you'll need an internet connection to call Claude's API.</p>
+        </div>
+        <div class="faq-item">
+          <h4>How much does it cost to use? <span>+</span></h4>
+          <p>IntentAligner itself is free. You pay Anthropic directly for Claude API calls (~$0.02–$0.08 per session depending on content length).</p>
+        </div>
+        <div class="faq-item">
+          <h4>How do I get an API key? <span>+</span></h4>
+          <p>Visit <a href="https://console.anthropic.com/settings/keys" target="_blank" style="color: #c8a85c;">console.anthropic.com</a>, create a free account, and generate an API key. You control the spending limits.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can I customize it for my agency? <span>+</span></h4>
+          <p>Yes. Click ⚙ White-Label in the tool to customize branding, colors, logo, and features. Export a standalone file with all settings baked in.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Does it work on mobile? <span>+</span></h4>
+          <p>The tool is optimized for desktop. Mobile support is limited due to screen size, but you can access it from any browser.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Can I analyze multiple pieces of content at once? <span>+</span></h4>
+          <p>Not in batch mode yet. You can analyze one piece at a time, or build a workflow to process multiple files sequentially.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What content types does it support? <span>+</span></h4>
+          <p>Any text-based content: blog articles, landing pages, documentation, guides, FAQs, comparison pages, and more.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p>Built by <a href="https://elpricellc.com" target="_blank" style="color: #c8a85c; text-decoration: none;">ELPRICE LLC</a> • <a href="https://github.com/MrLee1021/Intentaligner-whitelabel-HTML" target="_blank" style="color: #c8a85c; text-decoration: none;">GitHub</a> • <a href="https://console.anthropic.com" target="_blank" style="color: #c8a85c; text-decoration: none;">Anthropic</a></p>
+      <p style="margin-top: 10px; font-size: 12px;">IntentAligner © 2026. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // FAQ accordion
+    document.querySelectorAll('.faq-item').forEach(item => {
+      item.addEventListener('click', () => {
+        item.classList.toggle('active');
+        item.querySelector('h4 span').textContent = item.classList.contains('active') ? '−' : '+';
+      });
+    });
+  </script>
+</body>
+</html>
