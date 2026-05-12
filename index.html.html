@@ -1,0 +1,1715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IntentAligner — AEO Optimization Tool</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ─── CSS Variables (white-label overrideable) ─── */
+  :root {
+    --brand-primary: #c8a85c;
+    --brand-secondary: #1a1a1a;
+    --brand-accent: #e8d5a3;
+    --brand-name: "IntentAligner";
+    --bg: #0e0e0e;
+    --bg2: #141414;
+    --bg3: #1c1c1c;
+    --bg4: #222222;
+    --border: rgba(255,255,255,0.07);
+    --border-light: rgba(255,255,255,0.12);
+    --text: #e8e8e4;
+    --text-muted: #7a7a74;
+    --text-dim: #a0a09a;
+    --radius: 6px;
+    --radius-lg: 12px;
+    --font-display: 'Cormorant Garamond', serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'DM Sans', sans-serif;
+    --intent-info: #4a9eff;
+    --intent-compare: #a78bfa;
+    --intent-workflow: #34d399;
+    --intent-decision: #fb923c;
+    --intent-definition: #f472b6;
+    --intent-edge: #facc15;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--font-body);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ─── HEADER ─── */
+  #app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 28px;
+    height: 58px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  #brand-logo-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #brand-logo-img {
+    height: 28px;
+    display: none;
+  }
+
+  #brand-name-text {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--brand-primary);
+    letter-spacing: 0.01em;
+  }
+
+  #brand-tagline {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-left: 4px;
+    display: none;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #api-key-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    border-radius: var(--radius);
+    width: 240px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #api-key-input:focus { border-color: var(--brand-primary); }
+  #api-key-input::placeholder { color: var(--text-muted); }
+
+  .btn {
+    font-family: var(--font-body);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: var(--radius);
+    border: none;
+    cursor: pointer;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--border-light); background: var(--bg3); }
+  .btn-primary {
+    background: var(--brand-primary);
+    color: #0e0e0e;
+    font-weight: 600;
+  }
+  .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-sm { padding: 5px 10px; font-size: 11px; }
+  .btn-icon { padding: 7px; }
+
+  /* ─── INSTRUCTIONS BAR ─── */
+  #instructions-bar {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  #instructions-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  #user-instructions {
+    flex: 1;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 6px 12px;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #user-instructions:focus { border-color: var(--brand-primary); }
+  #user-instructions::placeholder { color: var(--text-muted); }
+
+  /* ─── MAIN LAYOUT ─── */
+  #main {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    height: calc(100vh - 117px);
+    overflow: hidden;
+  }
+
+  .panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-right: 1px solid var(--border);
+  }
+  .panel:last-child { border-right: none; }
+
+  .panel-header {
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    background: var(--bg2);
+  }
+  .panel-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+  }
+
+  /* ─── TABS ─── */
+  .tab-bar {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+    flex-shrink: 0;
+  }
+  .tab {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 10px 18px;
+    cursor: pointer;
+    color: var(--text-muted);
+    border-bottom: 2px solid transparent;
+    transition: all 0.18s;
+    user-select: none;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--brand-primary); border-bottom-color: var(--brand-primary); }
+
+  /* ─── CONTENT AREAS ─── */
+  .panel-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+  }
+  .panel-body::-webkit-scrollbar { width: 4px; }
+  .panel-body::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+
+  /* Input panel */
+  #content-input {
+    width: 100%;
+    height: calc(100% - 60px);
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 13px;
+    line-height: 1.7;
+    resize: none;
+    outline: none;
+  }
+  #content-input::placeholder { color: var(--text-muted); }
+
+  .input-actions {
+    display: flex;
+    gap: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    margin-top: 12px;
+    flex-shrink: 0;
+  }
+
+  /* ─── ANALYZE RESULTS ─── */
+  #score-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    display: none;
+  }
+  .score-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .score-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+  }
+  .score-number {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 600;
+    line-height: 1;
+  }
+  .score-bar-track {
+    height: 4px;
+    background: var(--bg4);
+    border-radius: 2px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--brand-primary);
+    transition: width 0.8s cubic-bezier(0.19, 1, 0.22, 1);
+  }
+  .score-tips { margin-top: 12px; }
+  .score-tip {
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 4px 0;
+    display: flex;
+    gap: 8px;
+  }
+  .score-tip::before { content: '→'; color: var(--brand-primary); flex-shrink: 0; }
+
+  #gen-all-toolbar {
+    display: none;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  /* ─── SECTION CARDS ─── */
+  .section-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .section-card:hover { border-color: var(--border-light); }
+  .section-card-head {
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .section-card-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    flex: 1;
+  }
+  .intent-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+    font-weight: 500;
+  }
+  .intent-informational { background: rgba(74,158,255,0.15); color: var(--intent-info); }
+  .intent-comparison { background: rgba(167,139,250,0.15); color: var(--intent-compare); }
+  .intent-workflow { background: rgba(52,211,153,0.15); color: var(--intent-workflow); }
+  .intent-decision { background: rgba(251,146,60,0.15); color: var(--intent-decision); }
+  .intent-definition { background: rgba(244,114,182,0.15); color: var(--intent-definition); }
+  .intent-edgecase { background: rgba(250,204,21,0.15); color: var(--intent-edge); }
+
+  .section-card-body {
+    padding: 0 16px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .section-issue {
+    font-size: 12px;
+    color: var(--text-dim);
+    padding: 10px 0 6px;
+    line-height: 1.5;
+  }
+  .section-rec {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--brand-primary);
+    padding-bottom: 10px;
+  }
+  .section-rec::before { content: '↳ '; opacity: 0.7; }
+  .section-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  /* ─── OPTIMIZED OUTPUT ─── */
+  #output-area {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px;
+    min-height: 200px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre-wrap;
+    font-family: var(--font-body);
+  }
+  #output-placeholder {
+    color: var(--text-muted);
+    font-style: italic;
+    font-size: 13px;
+  }
+  #output-actions { display: none; gap: 8px; margin-top: 12px; }
+
+  /* ─── SCHEMA TAB ─── */
+  .schema-card {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  .schema-card-head {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-type-badge {
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: rgba(200,168,92,0.15);
+    color: var(--brand-primary);
+  }
+  .schema-code {
+    background: var(--bg);
+    padding: 14px 16px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #a8d8a8;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.6;
+    max-height: 280px;
+    overflow-y: auto;
+  }
+  .schema-code::-webkit-scrollbar { width: 3px; height: 3px; }
+  .schema-code::-webkit-scrollbar-thumb { background: var(--bg4); }
+  .schema-actions { padding: 10px 16px; display: flex; gap: 6px; }
+
+  /* ─── EMPTY / LOADING STATES ─── */
+  .empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    color: var(--text-muted);
+    text-align: center;
+    gap: 10px;
+  }
+  .empty-icon { font-size: 32px; opacity: 0.3; }
+  .empty-text { font-size: 13px; line-height: 1.5; max-width: 240px; }
+  .loading-pulse {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+    animation: pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.8)} }
+  .spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid var(--border);
+    border-top-color: var(--brand-primary);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--bg3);
+    border: 1px solid var(--border-light);
+    color: var(--text);
+    font-size: 12px;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    z-index: 9999;
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.25s;
+    font-family: var(--font-mono);
+    max-width: 300px;
+  }
+  #toast.show { transform: translateY(0); opacity: 1; }
+  #toast.success { border-color: rgba(52,211,153,0.4); color: var(--intent-workflow); }
+  #toast.error { border-color: rgba(248,113,113,0.4); color: #f87171; }
+
+  /* ─── SETTINGS MODAL ─── */
+  #settings-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  #settings-overlay.open { display: flex; }
+  #settings-modal {
+    background: var(--bg2);
+    border: 1px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    width: 680px;
+    max-width: calc(100vw - 40px);
+    max-height: calc(100vh - 60px);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+  }
+  .modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .modal-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--brand-primary);
+  }
+  .modal-subtitle {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 2px;
+  }
+  .modal-close {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 20px;
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.15s;
+    line-height: 1;
+  }
+  .modal-close:hover { color: var(--text); }
+  .modal-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+  }
+  .modal-body::-webkit-scrollbar { width: 4px; }
+  .modal-body::-webkit-scrollbar-thumb { background: var(--bg4); }
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+    flex-shrink: 0;
+    background: var(--bg2);
+  }
+
+  /* Settings sections */
+  .settings-section {
+    margin-bottom: 28px;
+  }
+  .settings-section-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--brand-primary);
+    margin-bottom: 14px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .settings-section-title::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--brand-primary);
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .form-row.full { grid-template-columns: 1fr; }
+  .form-row.triple { grid-template-columns: 1fr 1fr 1fr; }
+
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .form-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+  }
+  .form-input {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 12px;
+    padding: 8px 10px;
+    border-radius: var(--radius);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .form-input:focus { border-color: var(--brand-primary); }
+  .form-input::placeholder { color: var(--text-muted); }
+  textarea.form-input { resize: vertical; min-height: 70px; font-size: 12px; line-height: 1.5; }
+  input[type="color"].form-input { padding: 3px 6px; height: 34px; cursor: pointer; }
+  select.form-input { cursor: pointer; }
+
+  .form-hint {
+    font-size: 10px;
+    color: var(--text-muted);
+    line-height: 1.4;
+    margin-top: 2px;
+  }
+
+  /* Toggle */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle-label {
+    font-size: 12px;
+    color: var(--text);
+  }
+  .toggle-desc {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 1px;
+  }
+  .toggle-switch {
+    position: relative;
+    width: 36px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+  .toggle-switch input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: var(--bg4);
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border: 1px solid var(--border);
+  }
+  .toggle-slider::before {
+    content: '';
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    left: 2px;
+    top: 2px;
+    background: var(--text-muted);
+    border-radius: 50%;
+    transition: all 0.2s;
+  }
+  .toggle-switch input:checked + .toggle-slider { background: rgba(200,168,92,0.25); border-color: var(--brand-primary); }
+  .toggle-switch input:checked + .toggle-slider::before { transform: translateX(16px); background: var(--brand-primary); }
+
+  /* Brand preview */
+  #brand-preview {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  #preview-logo-img { height: 24px; display: none; }
+  #preview-name { font-family: var(--font-display); font-size: 20px; font-weight: 500; }
+  #preview-tagline { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* Export bake */
+  #bake-section {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 16px 18px;
+  }
+  .bake-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--brand-primary);
+    margin-bottom: 8px;
+  }
+  .bake-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  /* Watermark */
+  #watermark {
+    position: fixed;
+    bottom: 12px;
+    left: 20px;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    color: var(--text-muted);
+    opacity: 0.4;
+    letter-spacing: 0.06em;
+    z-index: 10;
+    display: none;
+  }
+
+  /* Tab content visibility */
+  .tab-pane { display: none; height: 100%; flex-direction: column; }
+  .tab-pane.active { display: flex; }
+
+  /* Right panel tab pane */
+  .right-pane { display: none; height: 100%; flex-direction: column; overflow-y: auto; padding: 20px; }
+  .right-pane.active { display: flex; }
+  .right-pane::-webkit-scrollbar { width: 4px; }
+  .right-pane::-webkit-scrollbar-thumb { background: var(--bg4); border-radius: 4px; }
+
+  /* Schema placeholder */
+  .schema-empty {
+    color: var(--text-muted);
+    font-size: 13px;
+    font-style: italic;
+    text-align: center;
+    margin: 40px 0;
+  }
+
+  /* Highlight copy feedback */
+  @keyframes flashCopy { 0%,100%{background:transparent} 50%{background:rgba(200,168,92,0.1)} }
+  .copy-flash { animation: flashCopy 0.4s ease; }
+
+  /* Responsive */
+  @media (max-width: 800px) {
+    #main { grid-template-columns: 1fr; grid-template-rows: 1fr 1fr; }
+    .panel { border-right: none; border-bottom: 1px solid var(--border); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ─── HEADER ─── -->
+<header id="app-header">
+  <div id="brand-logo-wrap">
+    <img id="brand-logo-img" src="" alt="logo">
+    <div>
+      <div id="brand-name-text">IntentAligner</div>
+      <div id="brand-tagline"></div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <input type="password" id="api-key-input" placeholder="sk-ant-... API key" autocomplete="off">
+    <button class="btn btn-ghost btn-sm" onclick="openSettings()">⚙ White-Label</button>
+  </div>
+</header>
+
+<!-- ─── INSTRUCTIONS BAR ─── -->
+<div id="instructions-bar">
+  <span id="instructions-label">Instructions</span>
+  <input type="text" id="user-instructions" placeholder="e.g. technical B2B audience, UK English, prefer tables over prose, formal tone, focus on enterprise SaaS…">
+</div>
+
+<!-- ─── MAIN ─── -->
+<div id="main">
+
+  <!-- LEFT PANEL: Input + Analysis -->
+  <div class="panel">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchLeft('input')" id="tab-input">Content Input</button>
+      <button class="tab" onclick="switchLeft('analyze')" id="tab-analyze">Analysis</button>
+    </div>
+
+    <!-- Input pane -->
+    <div class="tab-pane active" id="pane-input" style="padding:20px; display:flex; flex-direction:column;">
+      <textarea id="content-input" placeholder="Paste your article, landing page, documentation, or any long-form content here…
+
+IntentAligner will:
+  → Classify each section by user intent
+  → Score the content's extractability (0–100)
+  → Recommend the right structure for each section
+  → Generate matching JSON-LD schema markup"></textarea>
+      <div class="input-actions">
+        <button class="btn btn-primary" onclick="runAnalysis()">
+          <span id="analyze-btn-text">Analyze content →</span>
+          <span id="analyze-spinner" class="spinner" style="display:none;"></span>
+        </button>
+        <button class="btn btn-ghost" onclick="loadSample()">Sample</button>
+        <button class="btn btn-ghost" onclick="clearInput()">Clear</button>
+      </div>
+    </div>
+
+    <!-- Analysis pane -->
+    <div class="tab-pane" id="pane-analyze" style="display:none; flex-direction:column;">
+      <div class="panel-body">
+        <div id="score-card">
+          <div class="score-header">
+            <div>
+              <div class="score-label">Extractability Score</div>
+              <div class="score-number" id="score-number" style="color: var(--brand-primary)">—</div>
+            </div>
+            <div style="text-align:right; font-size:12px; color:var(--text-dim); max-width:200px; line-height:1.5;" id="score-summary"></div>
+          </div>
+          <div class="score-bar-track"><div class="score-bar-fill" id="score-bar" style="width:0%"></div></div>
+          <div class="score-tips" id="score-tips"></div>
+        </div>
+
+        <div id="gen-all-toolbar" style="display:none; gap:8px; margin-bottom:14px;">
+          <button class="btn btn-ghost btn-sm" onclick="generateAllSchema()">
+            <span id="gen-all-text">⟳ Generate all schema</span>
+            <span id="gen-all-spinner" class="spinner" style="display:none;"></span>
+          </button>
+          <button class="btn btn-ghost btn-sm" onclick="copyAllSchema()">↗ Copy all schema</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadSchemaBundle()">↓ Download .json</button>
+        </div>
+
+        <div id="sections-list">
+          <div class="empty-state">
+            <div class="empty-icon">◈</div>
+            <div class="empty-text">Paste content in the Input tab and click Analyze to classify intent and score extractability.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL: Output + Schema -->
+  <div class="panel">
+    <div class="tab-bar">
+      <button class="tab active" onclick="switchRight('output')" id="rtab-output">Optimized Output</button>
+      <button class="tab" onclick="switchRight('schema')" id="rtab-schema">Schema Markup</button>
+    </div>
+
+    <div class="right-pane active" id="rpane-output">
+      <div id="output-area"><div id="output-placeholder">Restructured content will appear here after you click Apply restructure on any section card.</div></div>
+      <div id="output-actions" style="display:none; gap:8px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary btn-sm" onclick="copyOutput()">Copy markdown</button>
+        <button class="btn btn-ghost btn-sm" onclick="copyOutputHTML()">Copy HTML</button>
+        <button class="btn btn-ghost btn-sm" onclick="clearOutput()">Clear</button>
+      </div>
+    </div>
+
+    <div class="right-pane" id="rpane-schema">
+      <div id="schema-list">
+        <p class="schema-empty">Schema markup will appear here after you click Generate schema on a section card, or use Generate all schema above.</p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<div id="watermark">Powered by IntentAligner</div>
+<div id="toast"></div>
+
+<!-- ─── SETTINGS MODAL ─── -->
+<div id="settings-overlay">
+  <div id="settings-modal">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title">White-Label Settings</div>
+        <div class="modal-subtitle">Configure branding, defaults & feature visibility</div>
+      </div>
+      <button class="modal-close" onclick="closeSettings()">×</button>
+    </div>
+    <div class="modal-body">
+
+      <!-- Brand preview -->
+      <div id="brand-preview">
+        <img id="preview-logo-img" src="" alt="">
+        <div>
+          <div id="preview-name" style="color: var(--brand-primary)">IntentAligner</div>
+          <div id="preview-tagline"></div>
+        </div>
+      </div>
+
+      <!-- BRANDING -->
+      <div class="settings-section">
+        <div class="settings-section-title">Branding</div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Tool Name</label>
+            <input type="text" class="form-input" id="s-brand-name" placeholder="IntentAligner" oninput="updatePreview()">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Tagline</label>
+            <input type="text" class="form-input" id="s-tagline" placeholder="AEO Content Optimizer" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Logo URL (optional)</label>
+            <input type="url" class="form-input" id="s-logo-url" placeholder="https://yourdomain.com/logo.png" oninput="updatePreview()">
+            <div class="form-hint">PNG or SVG recommended. Will replace text name if provided.</div>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Support URL / Email</label>
+            <input type="text" class="form-input" id="s-support-url" placeholder="https://yoursite.com or hello@email.com">
+          </div>
+        </div>
+        <div class="form-row triple">
+          <div class="form-field">
+            <label class="form-label">Primary Color</label>
+            <input type="color" class="form-input" id="s-color-primary" value="#c8a85c" oninput="updatePreview()">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Background</label>
+            <input type="color" class="form-input" id="s-color-bg" value="#0e0e0e" oninput="updatePreview()">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Surface Color</label>
+            <input type="color" class="form-input" id="s-color-surface" value="#141414" oninput="updatePreview()">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Footer / Watermark Text</label>
+            <input type="text" class="form-input" id="s-watermark" placeholder="Powered by YourBrand">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Page &lt;title&gt;</label>
+            <input type="text" class="form-input" id="s-page-title" placeholder="IntentAligner — AEO Tool">
+          </div>
+        </div>
+      </div>
+
+      <!-- DEFAULTS -->
+      <div class="settings-section">
+        <div class="settings-section-title">Default Instructions & Preferences</div>
+        <div class="form-row full">
+          <div class="form-field">
+            <label class="form-label">Default Instructions (pre-fills the Instructions bar)</label>
+            <textarea class="form-input" id="s-default-instructions" placeholder="e.g. B2B SaaS audience, formal tone, prefer numbered steps, UK English, focus on IT decision-makers…"></textarea>
+            <div class="form-hint">Clients will see this in the instructions bar. They can edit or clear it themselves.</div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">Default Output Format</label>
+            <select class="form-input" id="s-default-format">
+              <option value="markdown">Markdown</option>
+              <option value="html">HTML</option>
+              <option value="plain">Plain text</option>
+            </select>
+          </div>
+          <div class="form-field">
+            <label class="form-label">Pre-fill API Key (optional)</label>
+            <input type="password" class="form-input" id="s-api-key" placeholder="sk-ant-... bake key into file" autocomplete="off">
+            <div class="form-hint">Only bake in a restricted/burner key. Never your primary key.</div>
+          </div>
+        </div>
+        <div class="form-row full">
+          <div class="form-field">
+            <label class="form-label">Sample Content (replaces built-in demo)</label>
+            <textarea class="form-input" id="s-sample-content" placeholder="Paste your own demo content here — clients will see this when they click the Sample button…" style="min-height:90px;"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- FEATURES -->
+      <div class="settings-section">
+        <div class="settings-section-title">Feature Visibility</div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Schema Markup Tab</div>
+            <div class="toggle-desc">Show the JSON-LD schema generation and export tab</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-schema" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Extractability Score Card</div>
+            <div class="toggle-desc">Show the 0–100 score and improvement tips after analysis</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-score" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Instructions Bar</div>
+            <div class="toggle-desc">Let users add custom instructions per analysis</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-instructions" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Sample Content Button</div>
+            <div class="toggle-desc">Show the Sample button in the input panel</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-sample" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">Watermark / Footer Text</div>
+            <div class="toggle-desc">Show the bottom-left watermark string</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-watermark"><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">White-Label Settings Button</div>
+            <div class="toggle-desc">Show the ⚙ White-Label button in the header (hide for end-client delivery)</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-settings-btn" checked><span class="toggle-slider"></span></label>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div class="toggle-label">API Key Input Visible</div>
+            <div class="toggle-desc">Show the API key field (hide if you bake in a key above)</div>
+          </div>
+          <label class="toggle-switch"><input type="checkbox" id="s-show-apikey" checked><span class="toggle-slider"></span></label>
+        </div>
+      </div>
+
+      <!-- EXPORT -->
+      <div class="settings-section">
+        <div class="settings-section-title">Export White-Label Copy</div>
+        <div id="bake-section">
+          <div class="bake-title">Generate Client-Ready File</div>
+          <div class="bake-desc">Bake all settings above into a standalone HTML file that your client opens directly — branding, colours, default instructions, and visibility toggles are all embedded. No settings panel visible to the end user unless you leave the button on.</div>
+          <button class="btn btn-primary" onclick="bakeAndDownload()">↓ Download white-label .html</button>
+        </div>
+      </div>
+
+    </div><!-- /modal-body -->
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="resetSettings()">Reset to defaults</button>
+      <button class="btn btn-ghost" onclick="closeSettings()">Cancel</button>
+      <button class="btn btn-primary" onclick="applySettings()">Apply settings</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let sections = [];
+let schemaStore = {};   // sectionIndex → schema JSON string
+let outputContent = '';
+let analyzeAbort = null;
+
+const INTENT_TYPES = ['informational','comparison','workflow','decision','definition','edgecase'];
+
+// ─── Settings defaults ───
+const DEFAULT_SETTINGS = {
+  brandName: 'IntentAligner',
+  tagline: '',
+  logoUrl: '',
+  supportUrl: '',
+  colorPrimary: '#c8a85c',
+  colorBg: '#0e0e0e',
+  colorSurface: '#141414',
+  watermarkText: '',
+  pageTitle: 'IntentAligner — AEO Optimization Tool',
+  defaultInstructions: '',
+  defaultFormat: 'markdown',
+  apiKey: '',
+  sampleContent: '',
+  showSchema: true,
+  showScore: true,
+  showInstructions: true,
+  showSample: true,
+  showWatermark: false,
+  showSettingsBtn: true,
+  showApiKey: true,
+};
+let settings = { ...DEFAULT_SETTINGS };
+
+// ═══════════════════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('ia_settings');
+  if (saved) { try { settings = { ...DEFAULT_SETTINGS, ...JSON.parse(saved) }; } catch(e){} }
+  applySettingsToDOM(false);
+  loadSettingsIntoModal();
+});
+
+// ═══════════════════════════════════════════════════════
+//  SAMPLE CONTENT
+// ═══════════════════════════════════════════════════════
+const BUILT_IN_SAMPLE = `## What Is Cloud Storage Pricing?
+
+Cloud storage pricing refers to the cost structure used by cloud providers to charge customers for storing data remotely. Unlike on-premises storage, cloud pricing is typically usage-based, meaning you pay only for what you consume. The three main pricing components are storage capacity (charged per GB or TB per month), data transfer (egress fees when retrieving data), and API request fees (charged per operation like GET, PUT, or DELETE).
+
+## AWS S3 vs Google Cloud Storage vs Azure Blob: Which Is Cheapest?
+
+Pricing varies significantly depending on your storage tier, data access frequency, and region. AWS S3 Standard costs approximately $0.023 per GB per month in us-east-1. Google Cloud Storage Standard tier is $0.020 per GB per month in the US. Azure Blob Storage LRS (Locally Redundant) runs $0.018 per GB per month in East US. For archive storage, AWS Glacier Deep Archive ($0.00099/GB), Google Archive ($0.0012/GB), and Azure Archive ($0.00099/GB) are all competitive. Egress fees are where costs diverge most sharply—AWS charges $0.09/GB out, while Google charges $0.08/GB and Azure $0.087/GB for the first 10TB.
+
+## How to Migrate Existing Data to Cloud Storage
+
+Migrating data to cloud storage requires careful planning to avoid costly downtime and data loss. First, audit your existing data inventory and classify assets by access frequency and retention requirements. Second, select the appropriate storage tier for each data category—hot, cool, or cold. Third, choose a migration tool: AWS DataSync, Google Transfer Service, or Azure Data Box for large transfers. Fourth, run a pilot migration with a non-critical dataset to validate transfer speeds and integrity. Fifth, execute the full migration during off-peak hours and monitor with checksums. Finally, update application endpoints and decommission the old storage only after a 30-day parallel validation period.
+
+## What Happens If My Cloud Provider Has an Outage?
+
+Cloud provider outages are rare but can be catastrophic if you rely on a single region or provider. In the 2021 AWS us-east-1 outage, services including Slack, Netflix, and thousands of smaller platforms were affected for several hours. The key risk factors are single-region deployments, lack of backup providers, and insufficient RPO/RTO planning. To mitigate this, implement cross-region replication for critical data, maintain a secondary provider relationship (even for cold backup only), and define clear RTO/RPO targets that drive your replication frequency settings.`;
+
+function loadSample() {
+  document.getElementById('content-input').value =
+    settings.sampleContent && settings.sampleContent.trim() ? settings.sampleContent : BUILT_IN_SAMPLE;
+}
+
+function clearInput() {
+  document.getElementById('content-input').value = '';
+}
+
+function clearOutput() {
+  outputContent = '';
+  document.getElementById('output-area').innerHTML = '<div id="output-placeholder">Restructured content will appear here after you click Apply restructure on any section card.</div>';
+  document.getElementById('output-actions').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════════════
+//  TAB SWITCHING
+// ═══════════════════════════════════════════════════════
+function switchLeft(tab) {
+  ['input','analyze'].forEach(t => {
+    document.getElementById('pane-'+t).style.display = t===tab ? 'flex' : 'none';
+    document.getElementById('tab-'+t).classList.toggle('active', t===tab);
+  });
+}
+
+function switchRight(tab) {
+  ['output','schema'].forEach(t => {
+    document.getElementById('rpane-'+t).classList.toggle('active', t===tab);
+    document.getElementById('rtab-'+t).classList.toggle('active', t===tab);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  API HELPER
+// ═══════════════════════════════════════════════════════
+async function callClaude(systemPrompt, userPrompt) {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { toast('Enter your Anthropic API key in the header.', 'error'); throw new Error('No API key'); }
+
+  const instructions = document.getElementById('user-instructions').value.trim();
+  const fullSystem = instructions ? `${systemPrompt}\n\nADDITIONAL INSTRUCTIONS FROM OPERATOR: ${instructions}` : systemPrompt;
+
+  const resp = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': key,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4000,
+      system: fullSystem,
+      messages: [{ role: 'user', content: userPrompt }]
+    })
+  });
+
+  if (!resp.ok) {
+    const err = await resp.json().catch(() => ({}));
+    throw new Error(err?.error?.message || `HTTP ${resp.status}`);
+  }
+  const data = await resp.json();
+  return data.content[0].text;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ANALYSIS
+// ═══════════════════════════════════════════════════════
+const ANALYZE_SYSTEM = `You are an AEO (Answer Engine Optimization) expert. Analyze content for answer engine extractability.
+
+For each section of the content, identify:
+1. A short title (max 8 words)
+2. The intent type: informational | comparison | workflow | decision | definition | edgecase
+3. A 1-2 sentence diagnosis of the current structural issue
+4. A specific recommendation for restructuring (one sentence)
+
+Also produce:
+- An extractability score from 0–100
+- A 1–2 sentence summary of the score
+- 3 specific improvement tips
+
+Return ONLY valid JSON in this exact format, no markdown fences, no preamble:
+{
+  "score": 72,
+  "scoreSummary": "...",
+  "tips": ["tip1", "tip2", "tip3"],
+  "sections": [
+    {
+      "title": "...",
+      "intent": "workflow",
+      "issue": "...",
+      "recommendation": "..."
+    }
+  ]
+}`;
+
+async function runAnalysis() {
+  const content = document.getElementById('content-input').value.trim();
+  if (!content) { toast('Paste some content first.', 'error'); return; }
+
+  const btn = document.getElementById('analyze-btn-text');
+  const spin = document.getElementById('analyze-spinner');
+  btn.textContent = 'Analyzing…';
+  spin.style.display = 'inline-block';
+
+  try {
+    const raw = await callClaude(ANALYZE_SYSTEM, `Analyze this content:\n\n${content}`);
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const data = JSON.parse(clean);
+    sections = data.sections || [];
+    schemaStore = {};
+    renderResults(data);
+    switchLeft('analyze');
+    toast('Analysis complete', 'success');
+  } catch(e) {
+    toast('Analysis failed: ' + e.message, 'error');
+  } finally {
+    btn.textContent = 'Analyze content →';
+    spin.style.display = 'none';
+  }
+}
+
+function renderResults(data) {
+  // Score card
+  const sc = document.getElementById('score-card');
+  sc.style.display = settings.showScore ? 'block' : 'none';
+  document.getElementById('score-number').textContent = data.score;
+  document.getElementById('score-number').style.color = scoreColor(data.score);
+  document.getElementById('score-bar').style.width = data.score + '%';
+  document.getElementById('score-bar').style.background = scoreColor(data.score);
+  document.getElementById('score-summary').textContent = data.scoreSummary || '';
+
+  const tipsEl = document.getElementById('score-tips');
+  tipsEl.innerHTML = (data.tips||[]).map(t=>`<div class="score-tip">${t}</div>`).join('');
+
+  // Gen-all toolbar
+  document.getElementById('gen-all-toolbar').style.display = 'flex';
+
+  // Sections
+  const list = document.getElementById('sections-list');
+  list.innerHTML = sections.map((s,i) => `
+    <div class="section-card" id="scard-${i}">
+      <div class="section-card-head">
+        <div class="section-card-title">${escHtml(s.title)}</div>
+        <span class="intent-badge intent-${s.intent}">${s.intent}</span>
+      </div>
+      <div class="section-card-body">
+        <div class="section-issue">${escHtml(s.issue)}</div>
+        <div class="section-rec">${escHtml(s.recommendation)}</div>
+        <div class="section-actions">
+          <button class="btn btn-primary btn-sm" onclick="applyRestructure(${i})" id="restructure-btn-${i}">Apply restructure</button>
+          <button class="btn btn-ghost btn-sm" onclick="generateSectionSchema(${i})" id="schema-btn-${i}" ${settings.showSchema ? '' : 'style="display:none"'}>Generate schema</button>
+        </div>
+      </div>
+    </div>`).join('');
+}
+
+function scoreColor(n) {
+  if (n >= 75) return '#34d399';
+  if (n >= 50) return '#c8a85c';
+  return '#f87171';
+}
+
+// ═══════════════════════════════════════════════════════
+//  RESTRUCTURE
+// ═══════════════════════════════════════════════════════
+const RESTRUCTURE_SYSTEM = `You are an AEO content restructuring expert. Your job is to reformat a content section to optimally match its user intent for answer engine extraction.
+
+Intent-to-format mapping:
+- workflow → numbered steps, each step on its own line with a clear action verb
+- comparison → markdown table with clear column headers
+- definition → opening sentence stating the definition, followed by 2-3 clarifying bullets
+- decision → a brief framing sentence, then a decision matrix or pros/cons table
+- informational → structured paragraphs with a clear topic sentence per paragraph
+- edgecase → FAQ format: Q: ... A: ... pairs
+
+Output ONLY the restructured content in the requested format, no preamble, no explanation.`;
+
+async function applyRestructure(i) {
+  const s = sections[i];
+  const content = document.getElementById('content-input').value.trim();
+  const btn = document.getElementById('restructure-btn-'+i);
+  btn.textContent = 'Restructuring…';
+  btn.disabled = true;
+
+  try {
+    const fmt = settings.defaultFormat || 'markdown';
+    const result = await callClaude(
+      RESTRUCTURE_SYSTEM,
+      `Section title: ${s.title}\nIntent: ${s.intent}\nOutput format: ${fmt}\n\nFull article for context:\n${content}\n\nRestructure the section titled "${s.title}" as a ${s.intent} with ${s.recommendation}`
+    );
+
+    outputContent += (outputContent ? '\n\n---\n\n' : '') + `## ${s.title}\n\n${result}`;
+    const oa = document.getElementById('output-area');
+    oa.textContent = outputContent;
+    document.getElementById('output-actions').style.display = 'flex';
+    switchRight('output');
+    toast(`"${s.title}" restructured`, 'success');
+  } catch(e) {
+    toast('Restructure failed: ' + e.message, 'error');
+  } finally {
+    btn.textContent = 'Apply restructure';
+    btn.disabled = false;
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+//  OUTPUT COPY
+// ═══════════════════════════════════════════════════════
+function copyOutput() {
+  navigator.clipboard.writeText(outputContent).then(() => toast('Markdown copied', 'success'));
+}
+
+function copyOutputHTML() {
+  const html = markdownToBasicHTML(outputContent);
+  navigator.clipboard.writeText(html).then(() => toast('HTML copied', 'success'));
+}
+
+function markdownToBasicHTML(md) {
+  return md
+    .replace(/## (.+)/g, '<h2>$1</h2>')
+    .replace(/### (.+)/g, '<h3>$1</h3>')
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/^- (.+)/gm, '<li>$1</li>')
+    .replace(/^(\d+)\. (.+)/gm, '<li>$2</li>')
+    .replace(/(<li>.*<\/li>\n?)+/g, s => `<ul>${s}</ul>`)
+    .replace(/\n\n/g, '</p><p>')
+    .replace(/^(?!<)(.+)$/gm, '$1');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SCHEMA GENERATION
+// ═══════════════════════════════════════════════════════
+const SCHEMA_SYSTEM = `You are a JSON-LD schema markup expert for AEO (Answer Engine Optimization).
+
+Generate valid JSON-LD schema markup for the given content section based on its intent type:
+- workflow → HowTo schema with name, description, step array (each step has @type HowToStep, name, text)
+- comparison → ItemList schema with itemListElement array
+- definition → DefinedTerm or Article schema with name and description
+- decision / edgecase → FAQPage schema with mainEntity array of Question/Answer pairs
+- informational → Article schema with headline, description, keywords
+
+Return ONLY valid JSON, no markdown fences, no explanation. Start with { and end with }.`;
+
+async function generateSectionSchema(i) {
+  const s = sections[i];
+  const content = document.getElementById('content-input').value.trim();
+  const btn = document.getElementById('schema-btn-'+i);
+  if (btn) { btn.textContent = 'Generating…'; btn.disabled = true; }
+
+  try {
+    const raw = await callClaude(
+      SCHEMA_SYSTEM,
+      `Section title: ${s.title}\nIntent type: ${s.intent}\n\nContent:\n${content.substring(0, 3000)}`
+    );
+    const clean = raw.replace(/```json|```/g,'').trim();
+    const parsed = JSON.parse(clean);
+    schemaStore[i] = parsed;
+    renderSchemaCard(i, s, parsed);
+    switchRight('schema');
+    toast('Schema generated', 'success');
+  } catch(e) {
+    toast('Schema generation failed: ' + e.message, 'error');
+  } finally {
+    if (btn) { btn.textContent = 'Generate schema'; btn.disabled = false; }
+  }
+}
+
+async function generateAllSchema() {
+  const txt = document.getElementById('gen-all-text');
+  const spin = document.getElementById('gen-all-spinner');
+  txt.textContent = 'Generating…';
+  spin.style.display = 'inline-block';
+
+  for (let i = 0; i < sections.length; i++) {
+    await generateSectionSchema(i);
+  }
+
+  txt.textContent = '⟳ Generate all schema';
+  spin.style.display = 'none';
+  toast('All schema generated', 'success');
+}
+
+function renderSchemaCard(i, s, parsed) {
+  const list = document.getElementById('schema-list');
+  const existing = document.getElementById('schema-card-'+i);
+  if (existing) existing.remove();
+
+  const schemaType = getSchemaType(parsed);
+  const code = JSON.stringify(parsed, null, 2);
+  const scriptTag = `<script type="application/ld+json">\n${code}\n<\/script>`;
+
+  const card = document.createElement('div');
+  card.className = 'schema-card';
+  card.id = 'schema-card-'+i;
+  card.innerHTML = `
+    <div class="schema-card-head">
+      <div style="font-size:13px; font-weight:500;">${escHtml(s.title)}</div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span class="schema-type-badge">${schemaType}</span>
+        <span class="intent-badge intent-${s.intent}">${s.intent}</span>
+      </div>
+    </div>
+    <pre class="schema-code" id="scode-${i}">${escHtml(code)}</pre>
+    <div class="schema-actions">
+      <button class="btn btn-primary btn-sm" onclick="copySchemaJSON(${i})">Copy JSON-LD</button>
+      <button class="btn btn-ghost btn-sm" onclick="copySchemaScript(${i})">Copy &lt;script&gt; tag</button>
+      <button class="btn btn-ghost btn-sm" onclick="generateSectionSchema(${i})">↻ Regenerate</button>
+    </div>`;
+
+  // Remove empty placeholder if present
+  const empty = list.querySelector('.schema-empty');
+  if (empty) empty.remove();
+  list.appendChild(card);
+}
+
+function getSchemaType(obj) {
+  return obj['@type'] || (obj.mainEntity ? 'FAQPage' : 'Schema');
+}
+
+function copySchemaJSON(i) {
+  navigator.clipboard.writeText(JSON.stringify(schemaStore[i], null, 2))
+    .then(() => toast('JSON-LD copied', 'success'));
+}
+
+function copySchemaScript(i) {
+  const tag = `<script type="application/ld+json">\n${JSON.stringify(schemaStore[i], null, 2)}\n<\/script>`;
+  navigator.clipboard.writeText(tag).then(() => toast('<script> tag copied', 'success'));
+}
+
+function copyAllSchema() {
+  const keys = Object.keys(schemaStore);
+  if (!keys.length) { toast('No schema generated yet.', 'error'); return; }
+  const all = keys.map(k => `<script type="application/ld+json">\n${JSON.stringify(schemaStore[k], null, 2)}\n<\/script>`).join('\n\n');
+  navigator.clipboard.writeText(all).then(() => toast('All schema copied', 'success'));
+}
+
+function downloadSchemaBundle() {
+  const keys = Object.keys(schemaStore);
+  if (!keys.length) { toast('No schema generated yet.', 'error'); return; }
+  const schemas = keys.map(k => schemaStore[k]);
+  const bundle = schemas.length === 1 ? schemas[0] : { '@context': 'https://schema.org', '@graph': schemas };
+  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'schema-bundle.json'; a.click();
+}
+
+// ═══════════════════════════════════════════════════════
+//  SETTINGS MODAL
+// ═══════════════════════════════════════════════════════
+function openSettings() {
+  loadSettingsIntoModal();
+  document.getElementById('settings-overlay').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('settings-overlay').classList.remove('open');
+}
+
+function loadSettingsIntoModal() {
+  document.getElementById('s-brand-name').value = settings.brandName;
+  document.getElementById('s-tagline').value = settings.tagline;
+  document.getElementById('s-logo-url').value = settings.logoUrl;
+  document.getElementById('s-support-url').value = settings.supportUrl;
+  document.getElementById('s-color-primary').value = settings.colorPrimary;
+  document.getElementById('s-color-bg').value = settings.colorBg;
+  document.getElementById('s-color-surface').value = settings.colorSurface;
+  document.getElementById('s-watermark').value = settings.watermarkText;
+  document.getElementById('s-page-title').value = settings.pageTitle;
+  document.getElementById('s-default-instructions').value = settings.defaultInstructions;
+  document.getElementById('s-default-format').value = settings.defaultFormat;
+  document.getElementById('s-api-key').value = settings.apiKey;
+  document.getElementById('s-sample-content').value = settings.sampleContent;
+  document.getElementById('s-show-schema').checked = settings.showSchema;
+  document.getElementById('s-show-score').checked = settings.showScore;
+  document.getElementById('s-show-instructions').checked = settings.showInstructions;
+  document.getElementById('s-show-sample').checked = settings.showSample;
+  document.getElementById('s-show-watermark').checked = settings.showWatermark;
+  document.getElementById('s-show-settings-btn').checked = settings.showSettingsBtn;
+  document.getElementById('s-show-apikey').checked = settings.showApiKey;
+  updatePreview();
+}
+
+function updatePreview() {
+  const name = document.getElementById('s-brand-name').value || 'IntentAligner';
+  const tagline = document.getElementById('s-tagline').value;
+  const color = document.getElementById('s-color-primary').value;
+  const logoUrl = document.getElementById('s-logo-url').value;
+  document.getElementById('preview-name').textContent = name;
+  document.getElementById('preview-name').style.color = color;
+  document.getElementById('preview-tagline').textContent = tagline;
+  document.getElementById('preview-tagline').style.display = tagline ? 'block' : 'none';
+  if (logoUrl) {
+    document.getElementById('preview-logo-img').src = logoUrl;
+    document.getElementById('preview-logo-img').style.display = 'block';
+  } else {
+    document.getElementById('preview-logo-img').style.display = 'none';
+  }
+}
+
+function applySettings() {
+  settings.brandName = document.getElementById('s-brand-name').value || 'IntentAligner';
+  settings.tagline = document.getElementById('s-tagline').value;
+  settings.logoUrl = document.getElementById('s-logo-url').value;
+  settings.supportUrl = document.getElementById('s-support-url').value;
+  settings.colorPrimary = document.getElementById('s-color-primary').value;
+  settings.colorBg = document.getElementById('s-color-bg').value;
+  settings.colorSurface = document.getElementById('s-color-surface').value;
+  settings.watermarkText = document.getElementById('s-watermark').value;
+  settings.pageTitle = document.getElementById('s-page-title').value;
+  settings.defaultInstructions = document.getElementById('s-default-instructions').value;
+  settings.defaultFormat = document.getElementById('s-default-format').value;
+  settings.apiKey = document.getElementById('s-api-key').value;
+  settings.sampleContent = document.getElementById('s-sample-content').value;
+  settings.showSchema = document.getElementById('s-show-schema').checked;
+  settings.showScore = document.getElementById('s-show-score').checked;
+  settings.showInstructions = document.getElementById('s-show-instructions').checked;
+  settings.showSample = document.getElementById('s-show-sample').checked;
+  settings.showWatermark = document.getElementById('s-show-watermark').checked;
+  settings.showSettingsBtn = document.getElementById('s-show-settings-btn').checked;
+  settings.showApiKey = document.getElementById('s-show-apikey').checked;
+
+  localStorage.setItem('ia_settings', JSON.stringify(settings));
+  applySettingsToDOM(true);
+  closeSettings();
+  toast('Settings applied', 'success');
+}
+
+function resetSettings() {
+  if (!confirm('Reset all settings to defaults?')) return;
+  settings = { ...DEFAULT_SETTINGS };
+  localStorage.removeItem('ia_settings');
+  loadSettingsIntoModal();
+  applySettingsToDOM(true);
+  toast('Settings reset', 'success');
+}
+
+function applySettingsToDOM(verbose) {
+  // CSS variables
+  document.documentElement.style.setProperty('--brand-primary', settings.colorPrimary);
+  document.documentElement.style.setProperty('--bg', settings.colorBg);
+  document.documentElement.style.setProperty('--bg2', adjustColor(settings.colorBg, 6));
+  document.documentElement.style.setProperty('--bg3', adjustColor(settings.colorBg, 12));
+  document.documentElement.style.setProperty('--bg4', adjustColor(settings.colorBg, 18));
+
+  // Brand name
+  document.getElementById('brand-name-text').textContent = settings.brandName;
+  document.getElementById('brand-name-text').style.color = settings.colorPrimary;
+  document.title = settings.pageTitle || settings.brandName;
+
+  // Tagline
+  const taglineEl = document.getElementById('brand-tagline');
+  taglineEl.textContent = settings.tagline;
+  taglineEl.style.display = settings.tagline ? 'inline' : 'none';
+
+  // Logo
+  const logoImg = document.getElementById('brand-logo-img');
+  if (settings.logoUrl) {
+    logoImg.src = settings.logoUrl;
+    logoImg.style.display = 'block';
+  } else {
+    logoImg.style.display = 'none';
+  }
+
+  // API key
+  if (settings.apiKey) document.getElementById('api-key-input').value = settings.apiKey;
+
+  // Default instructions
+  if (settings.defaultInstructions) {
+    document.getElementById('user-instructions').value = settings.defaultInstructions;
+  }
+
+  // Visibility
+  document.getElementById('instructions-bar').style.display = settings.showInstructions ? 'flex' : 'none';
+  document.querySelector('[onclick="loadSample()"]').style.display = settings.showSample ? '' : 'none';
+  document.querySelector('[onclick="openSettings()"]').style.display = settings.showSettingsBtn ? '' : 'none';
+  document.getElementById('api-key-input').style.display = settings.showApiKey ? '' : 'none';
+
+  // Watermark
+  const wm = document.getElementById('watermark');
+  wm.textContent = settings.watermarkText || 'Powered by IntentAligner';
+  wm.style.display = settings.showWatermark ? 'block' : 'none';
+
+  // Schema tab
+  document.getElementById('rtab-schema').style.display = settings.showSchema ? '' : 'none';
+
+  // Score card (will apply on next render)
+  document.getElementById('score-card').style.display = 'none'; // reset
+
+  // Recalculate main height
+  const instrHeight = settings.showInstructions ? 42 : 0;
+  document.getElementById('main').style.height = `calc(100vh - ${58 + instrHeight}px)`;
+}
+
+// ─── Simple color lightening for bg variants ───
+function adjustColor(hex, amount) {
+  const r = parseInt(hex.slice(1,3),16);
+  const g = parseInt(hex.slice(3,5),16);
+  const b = parseInt(hex.slice(5,7),16);
+  const nr = Math.min(255, r+amount);
+  const ng = Math.min(255, g+amount);
+  const nb = Math.min(255, b+amount);
+  return '#'+[nr,ng,nb].map(x=>x.toString(16).padStart(2,'0')).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  BAKE & DOWNLOAD (white-label export)
+// ═══════════════════════════════════════════════════════
+function bakeAndDownload() {
+  // Collect from modal fields (in case they haven't applied yet)
+  const baked = {
+    brandName: document.getElementById('s-brand-name').value || 'IntentAligner',
+    tagline: document.getElementById('s-tagline').value,
+    logoUrl: document.getElementById('s-logo-url').value,
+    supportUrl: document.getElementById('s-support-url').value,
+    colorPrimary: document.getElementById('s-color-primary').value,
+    colorBg: document.getElementById('s-color-bg').value,
+    colorSurface: document.getElementById('s-color-surface').value,
+    watermarkText: document.getElementById('s-watermark').value,
+    pageTitle: document.getElementById('s-page-title').value,
+    defaultInstructions: document.getElementById('s-default-instructions').value,
+    defaultFormat: document.getElementById('s-default-format').value,
+    apiKey: document.getElementById('s-api-key').value,
+    sampleContent: document.getElementById('s-sample-content').value,
+    showSchema: document.getElementById('s-show-schema').checked,
+    showScore: document.getElementById('s-show-score').checked,
+    showInstructions: document.getElementById('s-show-instructions').checked,
+    showSample: document.getElementById('s-show-sample').checked,
+    showWatermark: document.getElementById('s-show-watermark').checked,
+    showSettingsBtn: document.getElementById('s-show-settings-btn').checked,
+    showApiKey: document.getElementById('s-show-apikey').checked,
+  };
+
+  // Get current HTML
+  const html = document.documentElement.outerHTML;
+
+  // Inject a baked-settings init script
+  const injection = `<script id="baked-settings">
+(function(){
+  var baked = ${JSON.stringify(baked, null, 2)};
+  localStorage.setItem('ia_settings', JSON.stringify(baked));
+})();
+<\/script>`;
+
+  // Insert before </head>
+  const baked_html = html.replace('</head>', injection + '</head>');
+
+  const blob = new Blob([baked_html], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const slug = baked.brandName.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'');
+  a.download = `${slug || 'intentaligner'}-whitelabel.html`;
+  a.click();
+  toast('White-label file downloaded ↓', 'success');
+}
+
+// ═══════════════════════════════════════════════════════
+//  UTILITIES
+// ═══════════════════════════════════════════════════════
+function escHtml(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function toast(msg, type='') {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = '', 2800);
+}
+
+// Close modal on overlay click
+document.getElementById('settings-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeSettings();
+});
+
+// Escape key
+window.addEventListener('keydown', e => { if (e.key === 'Escape') closeSettings(); });
+</script>
+</body>
+</html>
